@@ -1,0 +1,13 @@
+{
+    "version": "5.6.0", 
+    "effect": {
+        "Link": [
+            {
+                "type": "AmazingFeature", 
+                "zorder": 6000, 
+                "path": "AmazingFeature_2998/"
+            }
+        ]
+    }, 
+    "name": "2022_07_04_16_22_24_6efbb2c2fb7211ecbf7a3e22fb85ad35"
+}

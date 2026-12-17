@@ -1,0 +1,177 @@
+{
+  "diretorio": "C:\\Users\\alexs\\OneDrive\\Desktop\\SYLPF\\effects",
+  "quantidade": 8,
+  "efeitos": [
+    {
+      "id": "blur_background",
+      "pacote": "blur_background",
+      "arquivo_config": "blur_background/config.json",
+      "nome": "Editor_Sticker_Config_TAG_ocjc8d7bnhcdbPcFcEcdcWdPcQc0dPd_CPU",
+      "versao": "8.7.0",
+      "model_names": [
+        "tt_matting"
+      ],
+      "feature_paths": [
+        "AmazingFeature/"
+      ],
+      "zorders": [
+        2
+      ],
+      "quantidade_shaders": 9,
+      "quantidade_materiais": 1,
+      "quantidade_texturas": 1,
+      "tamanho_bytes": 17816,
+      "sha256": "e0903be954a2dda664a7efa08064c9bfc7cff7f49b0eedaf62ed4049bf4bf2cf",
+      "executavel_nativamente": false
+    },
+    {
+      "id": "camera_beauty_big_eye",
+      "pacote": "camera_beauty_big_eye",
+      "arquivo_config": "camera_beauty/big_eye/config.json",
+      "nome": "2021_08_19_11_59_09_ce61aa0500a111ec9783acde48001122",
+      "versao": "10.2.0",
+      "model_names": [
+        "tt_face",
+        "tt_face_extra"
+      ],
+      "feature_paths": [
+        "AmazingFeature/"
+      ],
+      "zorders": [
+        9999
+      ],
+      "quantidade_shaders": 3,
+      "quantidade_materiais": 1,
+      "quantidade_texturas": 0,
+      "tamanho_bytes": 14327,
+      "sha256": "af1068fe6e1d1de1bb5a196fc2c1b95ea48b039d87f7109954587f0433055641",
+      "executavel_nativamente": false
+    },
+    {
+      "id": "camera_beauty_microdermabrasion",
+      "pacote": "camera_beauty_microdermabrasion",
+      "arquivo_config": "camera_beauty/microdermabrasion/config.json",
+      "nome": "2021_08_25_11_53_13_f8d5da51055711ec9db6acde48001122",
+      "versao": "10.2.0",
+      "model_names": [
+        "tt_face",
+        "tt_face_extra",
+        "tt_skin_seg"
+      ],
+      "feature_paths": [
+        "AmazingFeature/"
+      ],
+      "zorders": [
+        9999
+      ],
+      "quantidade_shaders": 24,
+      "quantidade_materiais": 8,
+      "quantidade_texturas": 2,
+      "tamanho_bytes": 183151,
+      "sha256": "589878f39d756c04430bf685ce322295a883ba081334e6c5a0bbf84f5991b194",
+      "executavel_nativamente": false
+    },
+    {
+      "id": "camera_beauty_thin_face",
+      "pacote": "camera_beauty_thin_face",
+      "arquivo_config": "camera_beauty/thin_face/config.json",
+      "nome": "FaceReshapeV3",
+      "versao": "10.2.0",
+      "model_names": [],
+      "feature_paths": [
+        "amazingfeature/"
+      ],
+      "zorders": [
+        10000
+      ],
+      "quantidade_shaders": 3,
+      "quantidade_materiais": 1,
+      "quantidade_texturas": 0,
+      "tamanho_bytes": 17680,
+      "sha256": "97ffa7d50eebea165c03df296ee27661c6715341e2f859ff611d704511f84b9f",
+      "executavel_nativamente": false
+    },
+    {
+      "id": "camera_beauty_whitening",
+      "pacote": "camera_beauty_whitening",
+      "arquivo_config": "camera_beauty/whitening/config.json",
+      "nome": "2021_08_19_12_02_25_438db50200a211ec9626acde48001122",
+      "versao": "10.2.0",
+      "model_names": [
+        "tt_face",
+        "tt_skin_seg"
+      ],
+      "feature_paths": [
+        "AmazingFeature_3/"
+      ],
+      "zorders": [
+        7000
+      ],
+      "quantidade_shaders": 3,
+      "quantidade_materiais": 1,
+      "quantidade_texturas": 1,
+      "tamanho_bytes": 244500,
+      "sha256": "5ce5510b6b0ed346478659b898a960fa35f69b779b0f8abd8c40ec25d767afd8",
+      "executavel_nativamente": false
+    },
+    {
+      "id": "camera_circle",
+      "pacote": "camera_circle",
+      "arquivo_config": "camera_circle/config.json",
+      "nome": "2022_07_04_16_22_24_6efbb2c2fb7211ecbf7a3e22fb85ad35",
+      "versao": "5.6.0",
+      "model_names": [],
+      "feature_paths": [
+        "AmazingFeature_2998/"
+      ],
+      "zorders": [
+        6000
+      ],
+      "quantidade_shaders": 3,
+      "quantidade_materiais": 1,
+      "quantidade_texturas": 0,
+      "tamanho_bytes": 10155,
+      "sha256": "b0a5b39ad7e922f53b458e75f7af7fea658e2d206bdc6d5e0fcd27de5adca6b6",
+      "executavel_nativamente": false
+    },
+    {
+      "id": "camera_roundrect",
+      "pacote": "camera_roundrect",
+      "arquivo_config": "camera_roundrect/config.json",
+      "nome": "2022_07_14_10_18_24_3d89ed85031b11edb8173e22fb85ad35",
+      "versao": "10.1.0",
+      "model_names": [],
+      "feature_paths": [
+        "AmazingFeature_2998/"
+      ],
+      "zorders": [
+        6000
+      ],
+      "quantidade_shaders": 3,
+      "quantidade_materiais": 1,
+      "quantidade_texturas": 0,
+      "tamanho_bytes": 11364,
+      "sha256": "95ab548befecde70c881b04f5bcca75dc45a49515be075baecd0db1adee151e6",
+      "executavel_nativamente": false
+    },
+    {
+      "id": "roundrect_border",
+      "pacote": "roundrect_border",
+      "arquivo_config": "roundrect_border/config.json",
+      "nome": "2022_07_04_16_22_24_6efbb2c2fb7211ecbf7a3e22fb85ad35",
+      "versao": "5.6.0",
+      "model_names": [],
+      "feature_paths": [
+        "AmazingFeature_2998/"
+      ],
+      "zorders": [],
+      "quantidade_shaders": 6,
+      "quantidade_materiais": 2,
+      "quantidade_texturas": 0,
+      "tamanho_bytes": 20461,
+      "sha256": "5c36cf9b7f34ec6408405e1215f174c755b0b8ab3d99a6fd195b301d02e7ea91",
+      "executavel_nativamente": false
+    }
+  ],
+  "erros": []
+}

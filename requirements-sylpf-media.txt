@@ -1,0 +1,2 @@
+# Ponte opcional entre Python e as bibliotecas de sentidos locais em .NET.
+pythonnet>=3.0,<4

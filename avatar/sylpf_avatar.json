@@ -1,0 +1,64 @@
+{
+  "nome": "Sylpf",
+  "arquivo_imagem": "avatar.png.jpeg",
+  "estilo": "Elfa jovem, cyber-fantasia, elegante e imponente",
+  "caracteristicas": {
+    "cabelo": "Longo, prateado com reflexos azuis",
+    "olhos": "Azuis brilhantes, tom neon suave",
+    "fisionomia": "Atlética, postura confiante e serena",
+    "asas": "Translúcidas, brilhantes, com efeito de água/luz",
+    "cor_principal": "Azul e prata com brilho neon"
+  },
+  "fundo": "Transparente",
+  "resolucao_original_ampliada": "6000x7995",
+  "resolucao_recomendada": "6000x7995",
+  "arquivo_original": "avatar_original.png.jpeg",
+
+  "animencoes": {
+    "flutuacao": {
+      "ativo": true,
+      "descricao": "Sobe e desce suavemente como se pairasse",
+      "duracao": "6s",
+      "amplitude": "12px",
+      "loop": "infinito"
+    },
+    "aura_neon": {
+      "ativo": true,
+      "descricao": "Brilho azul pulsante ao redor do corpo",
+      "cor": "#3fd4ff",
+      "intensidade_min": "10px",
+      "intensidade_max": "35px",
+      "duracao": "3s"
+    },
+    "asas_brilho": {
+      "ativo": true,
+      "descricao": "Efeito de água/luz nas asas translúcidas",
+      "efeito": "shimmer + hue-rotate",
+      "duracao": "5s"
+    },
+    "cabelo_balanco": {
+      "ativo": true,
+      "descricao": "Leve ondulação nas pontas do cabelo prateado",
+      "angulo": "±2deg",
+      "duracao": "7s"
+    },
+    "olhos_pulso": {
+      "ativo": true,
+      "descricao": "Pisca-pisca neon suave nos olhos azuis",
+      "cor": "#7be9ff",
+      "duracao": "2.5s"
+    },
+    "particulas": {
+      "ativo": true,
+      "descricao": "Partículas azuis flutuando ao redor (via CSS)",
+      "quantidade": 12,
+      "cor": "#8ff0ff"
+    },
+    "entrada": {
+      "ativo": true,
+      "descricao": "Fade-in + zoom-in ao carregar",
+      "duracao": "1.8s",
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+# Optional model-assistant client. The local web app itself uses Python stdlib.
+openai>=1.0,<3
+
+# Optional: only needed by the legacy Tk desktop interface.
+Pillow>=10

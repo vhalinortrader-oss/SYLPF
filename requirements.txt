@@ -1,0 +1,23 @@
+# Dependencias do aplicativo e do motor neural local
+# O modelo de linguagem local usa o Ollama (instalacao separada; modelo padrao:
+# qwen2.5:1.5b). Configure outro modelo existente com SYLPF_MODEL.
+gTTS
+playsound==1.2.2
+numpy
+torch
+
+# Opcionais: sensores, imagem e audio local
+# opencv-python
+# PyAudio
+# sounddevice
+# soundfile
+# Pillow
+# pyttsx3
+# librosa
+
+# Opcionais: treinamento e otimizacao avancados
+# tensorflow
+# optuna
+# scikit-learn
+# pandas>=1.3.0
+# deap>=1.3.1

@@ -1,0 +1,21 @@
+{
+	"effect" : 
+	{
+		"model_names":
+		{
+		  "matting":["tt_matting"]
+		},
+		"Link" : 
+		[
+			{
+				"path" : "AmazingFeature/",
+				"type" : "AmazingFeature",
+				"zorder" : 2
+			}
+		]
+	},
+    "bALG_BACH_CONFIG": true,
+    "bALG_MATTING": true,
+	"name" : "Editor_Sticker_Config_TAG_ocjc8d7bnhcdbPcFcEcdcWdPcQc0dPd_CPU",
+	"version" : "8.7.0"
+}

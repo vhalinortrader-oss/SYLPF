@@ -1,0 +1,155 @@
+{
+  "versao": "1.0",
+  "metadados": {
+    "criado_em": null,
+    "atualizado_em": null,
+    "idioma": "pt-BR",
+    "descricao": "Arquivo estruturado de perfil, preferências, memórias e reflexões do usuário/personagem.",
+    "fonte": "",
+    "nivel_de_privacidade": "restrito"
+  },
+  "usuario": {
+    "identificacao": {
+      "nome": "",
+      "nome_preferido": "",
+      "pronomes": "",
+      "idade": null,
+      "localizacao": "",
+      "fuso_horario": "",
+      "observacoes": ""
+    },
+    "tratamentos_de_sentimentos": [
+      {
+        "situacao": "",
+        "sentimento": "",
+        "intensidade": null,
+        "gatilhos": [],
+        "estrategias_utilizadas": [],
+        "eficacia_percebida": null,
+        "observacoes": ""
+      }
+    ],
+    "gostos": [
+      {
+        "categoria": "",
+        "item": "",
+        "intensidade": null,
+        "contexto": "",
+        "observacoes": ""
+      }
+    ],
+    "desgostos": [
+      {
+        "categoria": "",
+        "item": "",
+        "intensidade": null,
+        "contexto": "",
+        "observacoes": ""
+      }
+    ],
+    "sonhos_e_metas": [
+      {
+        "tipo": "sonho",
+        "descricao": "",
+        "prazo": null,
+        "prioridade": null,
+        "status": "",
+        "passos": [],
+        "obstaculos": [],
+        "apoio_necessario": [],
+        "observacoes": ""
+      }
+    ],
+    "medos_e_preocupacoes": [
+      {
+        "tipo": "",
+        "descricao": "",
+        "gatilhos": [],
+        "intensidade": null,
+        "estrategias_de_enfrentamento": [],
+        "observacoes": ""
+      }
+    ],
+    "outras_informacoes": [
+      {
+        "tema": "",
+        "conteudo": "",
+        "fonte": "",
+        "data": null,
+        "observacoes": ""
+      }
+    ],
+    "preferencias": [
+      {
+        "categoria": "",
+        "preferencia": "",
+        "contexto": "",
+        "prioridade": null,
+        "observacoes": ""
+      }
+    ],
+    "memorias_afetivas": [
+      {
+        "titulo": "",
+        "descricao": "",
+        "data_aproximada": null,
+        "pessoas_envolvidas": [],
+        "lugares": [],
+        "sentimentos": [],
+        "importancia": null,
+        "observacoes": ""
+      }
+    ],
+    "rotinas_e_habitos": [
+      {
+        "nome": "",
+        "descricao": "",
+        "frequencia": "",
+        "horario_preferido": "",
+        "observacoes": ""
+      }
+    ],
+    "relacoes_significativas": [
+      {
+        "nome": "",
+        "tipo_de_relacao": "",
+        "importancia": null,
+        "observacoes": ""
+      }
+    ],
+    "valores_e_crencas": [
+      {
+        "tema": "",
+        "descricao": "",
+        "importancia": null,
+        "observacoes": ""
+      }
+    ],
+    "comunicacao_e_estilo": {
+      "tom_preferido": "",
+      "estilo_de_resposta": "",
+      "evitar": [],
+      "preferencias_de_resposta": [],
+      "observacoes": ""
+    },
+    "limites_e_seguranca": {
+      "topicos_sensiveis": [],
+      "limites": [],
+      "acoes_a_evitar": [],
+      "preferencias_de_privacidade": [],
+      "observacoes": ""
+    }
+  },
+  "reflexoes_da_personagem": [
+    {
+      "id": "",
+      "data": null,
+      "tema": "",
+      "reflexao": "",
+      "aprendizados": [],
+      "proximos_passos": [],
+      "tags": [],
+      "observacoes": ""
+    }
+  ]
+}

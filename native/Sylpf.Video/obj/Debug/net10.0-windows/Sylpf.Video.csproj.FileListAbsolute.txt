@@ -1,0 +1,5 @@
+C:\Users\alexs\OneDrive\Desktop\SYLPF\native\Sylpf.Video\obj\Debug\net10.0-windows\Sylpf.Video.csproj.AssemblyReference.cache
+C:\Users\alexs\OneDrive\Desktop\SYLPF\native\Sylpf.Video\obj\Debug\net10.0-windows\Sylpf.Video.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\alexs\OneDrive\Desktop\SYLPF\native\Sylpf.Video\obj\Debug\net10.0-windows\Sylpf.Video.AssemblyInfoInputs.cache
+C:\Users\alexs\OneDrive\Desktop\SYLPF\native\Sylpf.Video\obj\Debug\net10.0-windows\Sylpf.Video.AssemblyInfo.cs
+C:\Users\alexs\OneDrive\Desktop\SYLPF\native\Sylpf.Video\obj\Debug\net10.0-windows\Sylpf.Video.csproj.CoreCompileInputs.cache

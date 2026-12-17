@@ -1,0 +1,16 @@
+{
+	"ae_tool" : "AmazingEditor",
+	"effect" : 
+	{
+		"Link" : 
+		[
+			{
+				"path" : "AmazingFeature_2998/",
+				"type" : "AmazingFeature",
+				"zorder" : 6000
+			}
+		]
+	},
+	"name" : "2022_07_14_10_18_24_3d89ed85031b11edb8173e22fb85ad35",
+	"version" : "10.1.0"
+}

@@ -1,0 +1,77 @@
+{
+  "diretorio": "C:\\Users\\alexs\\OneDrive\\Desktop\\SYLPF\\model",
+  "quantidade": 7,
+  "modelos": [
+    {
+      "id": "algorithmConfig",
+      "categoria": "Reconhecimento de cena",
+      "arquivo": "bach/algorithmConfig.json",
+      "tamanho_bytes": 827,
+      "sha256": "d05e7e0599a34f2b37f275207f9f594330906e38318ac62c72d9d22f11ab43e2",
+      "formato": "json",
+      "executavel_nativamente": false,
+      "descricao": "Configuração de pipeline do modelo"
+    },
+    {
+      "id": "tt_c1_small_v8.0_size0",
+      "categoria": "Reconhecimento de cena",
+      "arquivo": "bach/tt_c1_small_v8.0_size0.model",
+      "tamanho_bytes": 691056,
+      "sha256": "5f6429a266f1072974c86290a7f6996024f093b96c6be9c7fc08fa9ae1abc1ef",
+      "formato": "byte/tensor proprietary .model",
+      "executavel_nativamente": false,
+      "descricao": "Modelo pequeno de reconhecimento de cena"
+    },
+    {
+      "id": "tt_matting_v15.0",
+      "categoria": "Matting e recorte",
+      "arquivo": "mattingmodel/tt_matting_v15.0.model",
+      "tamanho_bytes": 207111,
+      "sha256": "99d906057972c82ac24c3558ae114d5dee000b7abc1b8b38de9bb22d8a7bf9ee",
+      "formato": "byte/tensor proprietary .model",
+      "executavel_nativamente": false,
+      "descricao": "Modelo de recorte por matting"
+    },
+    {
+      "id": "aec44k_v1.2",
+      "categoria": "Modelo SAMI de áudio/conversação",
+      "arquivo": "SAMI/aec44k_v1.2.model",
+      "tamanho_bytes": 891564,
+      "sha256": "792e416ed9dfc8ec7608c0e175439be28e227219dd9d1a5ed45e30c6b819d310",
+      "formato": "byte/tensor proprietary .model",
+      "executavel_nativamente": false,
+      "descricao": "Modelo binário SAMI; formato precisa ser confirmado"
+    },
+    {
+      "id": "tt_skin_seg_v5.0",
+      "categoria": "Segmentação de pele",
+      "arquivo": "skin_seg/tt_skin_seg_v5.0.model",
+      "tamanho_bytes": 260961,
+      "sha256": "dcfc109297b1db0605fcd3bc4e13b5ec7e0ca5a0107557f70ef97a8a3d8ded0b",
+      "formato": "byte/tensor proprietary .model",
+      "executavel_nativamente": false,
+      "descricao": "Modelo de segmentação de pele"
+    },
+    {
+      "id": "tt_face_extra_v14.0",
+      "categoria": "Detecção e atributos faciais",
+      "arquivo": "ttfacemodel/tt_face_extra_v14.0.model",
+      "tamanho_bytes": 575554,
+      "sha256": "cb3271ce78a35fcc0412bff8a376879ed9199e6e69f2911f698f8ea37e6ba0d2",
+      "formato": "byte/tensor proprietary .model",
+      "executavel_nativamente": false,
+      "descricao": "Modelo adicional de atributos faciais"
+    },
+    {
+      "id": "tt_face_v11.0",
+      "categoria": "Detecção e atributos faciais",
+      "arquivo": "ttfacemodel/tt_face_v11.0.model",
+      "tamanho_bytes": 911266,
+      "sha256": "b69d155269d202cbdce46e4b7da209b687048d1db08484398a352630c712bcd3",
+      "formato": "byte/tensor proprietary .model",
+      "executavel_nativamente": false,
+      "descricao": "Modelo principal de detecção facial"
+    }
+  ],
+  "erros": []
+}

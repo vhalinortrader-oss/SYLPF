@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "Nqu80uZITZw=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\alexs\\OneDrive\\Desktop\\SYLPF\\native\\Sylpf.Vision\\Sylpf.Vision.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\alexs\\.nuget\\packages\\opencvsharp4\\4.14.0.20261127\\opencvsharp4.4.14.0.20261127.nupkg.sha512",
+    "C:\\Users\\alexs\\.nuget\\packages\\opencvsharp4.runtime.win\\4.14.0.20261127\\opencvsharp4.runtime.win.4.14.0.20261127.nupkg.sha512"
+  ],
+  "logs": []
+}

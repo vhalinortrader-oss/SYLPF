@@ -1,0 +1,23 @@
+{
+    "version": "10.2.0", 
+    "effect": {
+        "requirement": {
+            "faceDetect": true
+        }, 
+        "Link": [
+            {
+                "type": "AmazingFeature", 
+                "zorder": 9999, 
+                "path": "AmazingFeature/"
+            }
+        ], 
+        "model_names": {
+            "faceDetect": [
+                "tt_face", 
+                "tt_face_extra"
+            ]
+        }
+    }, 
+    "bALG_BACH_CONFIG": true, 
+    "name": "2021_08_19_11_59_09_ce61aa0500a111ec9783acde48001122"
+}

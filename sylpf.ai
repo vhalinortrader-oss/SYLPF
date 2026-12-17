@@ -1,0 +1,306 @@
+"""Aplicação independente da Sylpf, usando o motor local do projeto."""
+
+import json
+import os
+from datetime import date, datetime
+from pathlib import Path
+
+
+BASE_DIR = Path(__file__).resolve().parent
+ARQUIVO_CONFIG = BASE_DIR / "sylpf_config.json"
+PASTA_DADOS = BASE_DIR / "dados"
+
+PADRAO_MEMORIA_LONGO = {
+    "usuario": {
+        "nome": "",
+        "inicio_da_parceria": "2026-12-08",
+        "aprendizados_importantes": [],
+    },
+    "eventos_marcantes": [],
+    "historico_resumido": [],
+}
+PADRAO_MEMORIA_ATUAL = {"conversa": []}
+PADRAO_APRENDIZADO = {
+    "respostas_que_funcionaram_bem": [],
+    "ajustes_de_comunicacao": [],
+    "coisas_aprendidas_sobre_o_mundo": [],
+    "coisas_aprendidas_sobre_o_usuario": [],
+}
+PADRAO_PREFERENCIAS = {"preferencias": {}}
+
+
+def carregar_json(caminho, padrao=None):
+    caminho = Path(caminho)
+    if not caminho.exists():
+        if padrao is None:
+            raise FileNotFoundError(f"Arquivo necessário não encontrado: {caminho}")
+        return json.loads(json.dumps(padrao, ensure_ascii=False))
+
+    try:
+        dados = json.loads(caminho.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as erro:
+        raise RuntimeError(f"Não foi possível ler o JSON '{caminho}': {erro}") from erro
+    if not isinstance(dados, dict):
+        raise ValueError(f"O conteúdo de '{caminho}' precisa ser um objeto JSON.")
+    return dados
+
+
+def salvar_json(caminho, dados):
+    caminho = Path(caminho)
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    temporario = caminho.with_name(caminho.name + ".tmp")
+    temporario.write_text(
+        json.dumps(dados, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    os.replace(temporario, caminho)
+
+
+def _completar_objeto(dados, padrao):
+    for chave, valor in padrao.items():
+        if chave not in dados:
+            dados[chave] = json.loads(json.dumps(valor, ensure_ascii=False))
+        elif isinstance(valor, dict) and isinstance(dados[chave], dict):
+            _completar_objeto(dados[chave], valor)
+    return dados
+
+
+class Sylpf:
+    """Conversa localmente e mantém memória, personalidade e aprendizado em JSON."""
+
+    def __init__(
+        self,
+        arquivo_config=ARQUIVO_CONFIG,
+        pasta_dados=None,
+        motor=None,
+    ):
+        self.arquivo_config = Path(arquivo_config).resolve()
+        self.base_dir = self.arquivo_config.parent
+        self.config = carregar_json(self.arquivo_config)
+        configuracoes = self.config.get("configuracoes_tecnicas", {})
+        pasta_configurada = configuracoes.get("pasta_dados", "./dados/")
+        caminho_dados = Path(pasta_dados) if pasta_dados else Path(pasta_configurada)
+        self.pasta_dados = (
+            caminho_dados
+            if caminho_dados.is_absolute()
+            else (self.base_dir / caminho_dados).resolve()
+        )
+        self.pasta_dados.mkdir(parents=True, exist_ok=True)
+
+        memoria_config = self.config.get("sistema_de_memoria", {})
+        self.arquivo_memoria_longo = self._caminho_memoria(
+            memoria_config.get(
+                "arquivo_memoria_longo_prazo",
+                "dados/sylpf_memoria_longo_prazo.json",
+            ),
+            "sylpf_memoria_longo_prazo.json",
+            pasta_dados is not None,
+        )
+        self.arquivo_memoria_atual = self._caminho_memoria(
+            memoria_config.get(
+                "arquivo_memoria_curto_prazo",
+                "dados/sylpf_memoria_conversa_atual.json",
+            ),
+            "sylpf_memoria_conversa_atual.json",
+            pasta_dados is not None,
+        )
+        self.arquivo_aprendizado = self._caminho_memoria(
+            memoria_config.get("arquivo_aprendizado", "dados/sylpf_aprendizado.json"),
+            "sylpf_aprendizado.json",
+            pasta_dados is not None,
+        )
+        self.arquivo_preferencias = self._caminho_memoria(
+            memoria_config.get(
+                "arquivo_preferencias_usuario",
+                "dados/sylpf_preferencias_usuario.json",
+            ),
+            "sylpf_preferencias_usuario.json",
+            pasta_dados is not None,
+        )
+
+        self.memoria_longo = self._carregar_ou_criar(
+            self.arquivo_memoria_longo, PADRAO_MEMORIA_LONGO
+        )
+        self.memoria_atual = self._carregar_ou_criar(
+            self.arquivo_memoria_atual, PADRAO_MEMORIA_ATUAL
+        )
+        self.aprendizado = self._carregar_ou_criar(
+            self.arquivo_aprendizado, PADRAO_APRENDIZADO
+        )
+        self.preferencias = self._carregar_ou_criar(
+            self.arquivo_preferencias, PADRAO_PREFERENCIAS
+        )
+        self.contexto_sessao = []
+
+        modelo = self.config.get("modelo_local", {})
+        self.nome_modelo = modelo.get("nome", "qwen2.5:1.5b")
+        self.temperatura = modelo.get("temperatura", 0.7)
+        self.max_tokens = modelo.get("max_tokens", 256)
+        if motor is None:
+            from assistente.ia_sylpf import InteligenciaSylpf
+
+            motor = InteligenciaSylpf(
+                diretorio=str(self.pasta_dados / "motor"),
+                modelo_local=self.nome_modelo,
+                temperatura=self.temperatura,
+                max_tokens=self.max_tokens,
+            )
+        self.motor = motor
+
+    def _caminho_memoria(self, valor_configurado, nome_padrao, pasta_personalizada):
+        caminho = Path(valor_configurado or f"dados/{nome_padrao}")
+        if pasta_personalizada:
+            return self.pasta_dados / caminho.name
+        if caminho.is_absolute():
+            return caminho
+        return (self.base_dir / caminho).resolve()
+
+    @staticmethod
+    def _carregar_ou_criar(caminho, padrao):
+        dados = carregar_json(caminho, padrao)
+        _completar_objeto(dados, padrao)
+        salvar_json(caminho, dados)
+        return dados
+
+    def _prompt_sistema(self):
+        identidade = self.config.get("identidade", {})
+        personalidade = self.config.get("personalidade", {})
+        limites = personalidade.get("limites", {})
+        modelo = self.config.get("processamento_e_linguagem", {})
+        nome = identidade.get("nome", "Sylpf")
+        tom = personalidade.get("tom_de_voz", "calmo e acolhedor")
+
+        secao_personalidade = {
+            "identidade": identidade,
+            "personalidade": personalidade,
+            "linguagem": modelo,
+            "raciocinio_e_logica": self.config.get("raciocinio_e_logica", {}),
+            "aprendizado_continuo": self.config.get("sistema_de_aprendizado", {}),
+            "identidade_visual": self.config.get("avatar_e_identidade_visual", {}),
+            "preferencias_do_usuario": self.preferencias,
+            "memoria_de_longo_prazo": self.memoria_longo,
+            "aprendizados": self.aprendizado,
+        }
+        contexto_recente = self.contexto_sessao[-12:]
+        contexto_json = json.dumps(
+            secao_personalidade,
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+        historico = json.dumps(
+            contexto_recente,
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+        return (
+            f"Você é {nome}, uma assistente pessoal de modelo local. "
+            f"Fale em português do Brasil, com tom {tom}, naturalidade e clareza. "
+            "Adapte o idioma quando a pessoa pedir. Seja honesta sobre limites, "
+            "não invente fatos e não afirme ter sentimentos humanos ou ter feito "
+            "ações fora desta conversa. Respeite privacidade e limites emocionais; "
+            f"recuse pedidos prejudiciais de acordo com estes limites: {limites}. "
+            "Use os dados de memória apenas quando forem relevantes. Não grave "
+            "inferências pessoais como fatos sem confirmação do usuário. "
+            "Configuração de identidade, estilo, preferências e memória: "
+            f"{contexto_json}\n"
+            f"Trechos recentes da conversa: {historico}"
+        )
+
+    def guardar_conversa_atual(self, usuario, resposta):
+        episodio = {
+            "hora": datetime.now().isoformat(timespec="seconds"),
+            "usuario": usuario,
+            "sylpf": resposta,
+        }
+        self.contexto_sessao.append(episodio)
+        self.memoria_atual.setdefault("conversa", []).append(episodio)
+        self.memoria_atual["conversa"] = self.memoria_atual["conversa"][-200:]
+        salvar_json(self.arquivo_memoria_atual, self.memoria_atual)
+
+    def guardar_aprendizado(self, tipo, informacao):
+        if tipo not in self.aprendizado:
+            raise ValueError(f"Categoria de aprendizado inválida: {tipo}")
+        if not isinstance(informacao, (str, dict, list)):
+            raise TypeError("O aprendizado precisa ser texto, objeto ou lista.")
+        self.aprendizado[tipo].append(
+            {
+                "data": datetime.now().isoformat(timespec="seconds"),
+                "informacao": informacao,
+            }
+        )
+        salvar_json(self.arquivo_aprendizado, self.aprendizado)
+
+    def atualizar_nome_usuario(self, nome):
+        if not isinstance(nome, str) or not nome.strip():
+            raise ValueError("O nome do usuário não pode ficar vazio.")
+        self.memoria_longo["usuario"]["nome"] = nome.strip()
+        salvar_json(self.arquivo_memoria_longo, self.memoria_longo)
+
+    def registrar_aprendizado_importante(self, aprendizado):
+        if not isinstance(aprendizado, str) or not aprendizado.strip():
+            raise ValueError("O aprendizado importante não pode ficar vazio.")
+        lista = self.memoria_longo["usuario"]["aprendizados_importantes"]
+        lista.append(aprendizado.strip())
+        salvar_json(self.arquivo_memoria_longo, self.memoria_longo)
+
+    def registrar_evento(self, descricao, data=None):
+        if not isinstance(descricao, str) or not descricao.strip():
+            raise ValueError("A descrição do evento não pode ficar vazia.")
+        self.memoria_longo["eventos_marcantes"].append(
+            {
+                "data": data or date.today().isoformat(),
+                "descricao": descricao.strip(),
+            }
+        )
+        salvar_json(self.arquivo_memoria_longo, self.memoria_longo)
+
+    def registrar_resumo(self, resumo):
+        if not isinstance(resumo, str) or not resumo.strip():
+            raise ValueError("O resumo não pode ficar vazio.")
+        self.memoria_longo["historico_resumido"].append(
+            {
+                "data": date.today().isoformat(),
+                "resumo": resumo.strip(),
+            }
+        )
+        salvar_json(self.arquivo_memoria_longo, self.memoria_longo)
+
+    def atualizar_preferencia(self, chave, valor):
+        if not isinstance(chave, str) or not chave.strip():
+            raise ValueError("A chave da preferência não pode ficar vazia.")
+        self.preferencias.setdefault("preferencias", {})[chave.strip()] = valor
+        salvar_json(self.arquivo_preferencias, self.preferencias)
+
+    def registrar_feedback(self, feedback, funcionou_bem=False):
+        categoria = (
+            "respostas_que_funcionaram_bem"
+            if funcionou_bem
+            else "ajustes_de_comunicacao"
+        )
+        self.guardar_aprendizado(categoria, feedback)
+
+    def gerar_resposta(self, entrada_usuario):
+        if not isinstance(entrada_usuario, str):
+            raise TypeError("A mensagem precisa ser texto.")
+        mensagem = entrada_usuario.strip()
+        if not mensagem:
+            raise ValueError("Digite uma mensagem antes de enviar.")
+
+        self.motor.prompt_sistema = self._prompt_sistema()
+        resposta = self.motor.interagir(mensagem, usar_contexto=False)
+        self.guardar_conversa_atual(mensagem, resposta)
+        return resposta
+
+
+if __name__ == "__main__":
+    sylpf = Sylpf()
+    print(f"\n✨ {sylpf.config['identidade']['nome']} está pronta.")
+    while True:
+        entrada = input("Você: ").strip()
+        if entrada.casefold() in {"sair", "encerrar", "tchau"}:
+            print("\nSylpf: Até a próxima! 💙")
+            break
+        try:
+            print(f"Sylpf: {sylpf.gerar_resposta(entrada)}")
+        except RuntimeError as erro:
+            print(f"Sylpf: {erro}")
