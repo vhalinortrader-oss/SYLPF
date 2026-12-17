@@ -2,7 +2,7 @@
 
 O motor canônico é `sylpf.ai.py` (carregado pelo servidor e pelos demais
 módulos). Este módulo apenas reexporta seus símbolos para manter válidos os
-imports legados ``from assistente.ia_sylpf import InteligenciaSylpf``.
+imports legados ``from ia_sylpf import InteligenciaSylpf``.
 """
 
 from __future__ import annotations

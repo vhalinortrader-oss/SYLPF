@@ -1,3 +1,3 @@
-from assistente.app import main
+from app import main
 
 main()

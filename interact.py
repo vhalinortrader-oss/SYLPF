@@ -7,7 +7,7 @@ import sys
 import logging
 from typing import Optional
 
-from .Sentiment_inference import inferir_recompensa
+from rede_neural.Sentiment_inference import inferir_recompensa
 
 logger = logging.getLogger("Sylpf")
 
@@ -19,8 +19,7 @@ def _resolver_episodio(sylpf):
     if modulo_nome:
         candidatos.append(sys.modules.get(modulo_nome))
     candidatos.append(sys.modules.get("sylpf_ai"))
-    candidatos.append(sys.modules.get("assistente.ia_sylpf"))
-    candidatos.append(sys.modules.get("assistente.sylpf.ai"))
+    candidatos.append(sys.modules.get("ia_sylpf"))
     if sylpf.memoria:
         candidatos.insert(0, sys.modules.get(type(sylpf.memoria[0]).__module__))
     for modulo in candidatos:
@@ -103,13 +102,13 @@ def interagir(
             confianca=previsao["confianca"],
         )
         if analitico:
-            from consciencia_artificial_sylpf import EstadoConsciencia
+            from rede_neural.consciencia_artificial_sylpf import EstadoConsciencia
             sylpf.consciencia.atualizar_estado(
                 EstadoConsciencia.ANALITICO,
                 "Pergunta exige raciocínio lógico",
             )
         elif criativo:
-            from consciencia_artificial_sylpf import EstadoConsciencia
+            from rede_neural.consciencia_artificial_sylpf import EstadoConsciencia
             sylpf.consciencia.atualizar_estado(
                 EstadoConsciencia.CRIATIVO,
                 "Pergunta exige geração criativa",
@@ -122,7 +121,7 @@ def interagir(
     cognicao = getattr(sylpf, "cognicao", None)
     if cognicao is not None:
         try:
-            from sylpf_arquitetura_cognitiva import EventoAbstrato
+            from rede_neural.sylpf_arquitetura_cognitiva import EventoAbstrato
             texto_urg = mensagem.lower()
             urgencia_cognitiva = 0.95 if any(
                 t in texto_urg for t in ("urgente", "agora", "emergência", "emergencia")

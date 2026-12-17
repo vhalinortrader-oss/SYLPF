@@ -47,7 +47,7 @@ def montar_rede_neural(motor: Any) -> Dict[str, Any]:
         logger.warning("Integração de efeitos indisponível: %s", erro)
 
     try:
-        from model_integracao_sylpf import IntegracaoModelosSylpf
+        from .model_integracao_sylpf import IntegracaoModelosSylpf
         componentes["integracao_modelos"] = IntegracaoModelosSylpf(
             diretorio_modelos=str(recursos / "model")
         )
@@ -60,7 +60,7 @@ def montar_rede_neural(motor: Any) -> Dict[str, Any]:
     consciencia_config = config.get("consciencia_artificial", {})
     if consciencia_config.get("habilitada", True):
         try:
-            from consciencia_artificial_sylpf import (
+            from .consciencia_artificial_sylpf import (
                 ConscienciaArtificial,
                 TipoPerfilPersonalidade,
             )
@@ -78,7 +78,7 @@ def montar_rede_neural(motor: Any) -> Dict[str, Any]:
     cognicao_config = config.get("arquitetura_cognitiva", {})
     if cognicao_config.get("habilitada", True):
         try:
-            from sylpf_arquitetura_cognitiva import ArquiteturaCognitiva
+            from .sylpf_arquitetura_cognitiva import ArquiteturaCognitiva
             identidade = config.get("identidade", {})
             personalidade = config.get("personalidade", {})
             componentes["cognicao"] = ArquiteturaCognitiva(
@@ -93,7 +93,7 @@ def montar_rede_neural(motor: Any) -> Dict[str, Any]:
             logger.warning("Arquitetura cognitiva indisponível: %s", erro)
 
     try:
-        from aprendizado_profundo_sylpf import (
+        from .aprendizado_profundo_sylpf import (
             AprendizadoProfundo,
             RedeNeuralIntencoes,
         )

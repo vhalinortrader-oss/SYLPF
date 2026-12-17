@@ -761,8 +761,8 @@ class InterfaceAssistentePessoal:
 
     def __init__(self, ia_instance=None):
         if ia_instance is None:
-            from assistente.caminhos import RAIZ
-            from assistente.ia_sylpf import InteligenciaSylpf
+            from caminhos import RAIZ
+            from ia_sylpf import InteligenciaSylpf
 
             ia_instance = InteligenciaSylpf(
                 diretorio=str(RAIZ / "sylpf_ia_dados")

@@ -628,7 +628,7 @@ class RedeNeuralIntencoes:
         if not self.disponivel:
             return
         try:
-            from neural import SylphNeuralNetwork
+            from rede_neural.neural import SylphNeuralNetwork
 
             self.modelo = SylphNeuralNetwork(
                 input_dim=self.DIMENSOES,

@@ -310,7 +310,7 @@ class PersonagemVirtual:
 
     def gerar_resposta(self, mensagem_usuario):
         if not hasattr(self, "_motor_sylpf"):
-            from assistente.ia_sylpf import InteligenciaSylpf
+            from ia_sylpf import InteligenciaSylpf
 
             self._motor_sylpf = InteligenciaSylpf(
                 diretorio=os.path.join(os.path.dirname(__file__), "sylpf_dados")
@@ -324,7 +324,7 @@ class PersonagemVirtual:
 
     def ensinar_local(self, pergunta, resposta):
         if not hasattr(self, "_motor_sylpf"):
-            from assistente.ia_sylpf import InteligenciaSylpf
+            from ia_sylpf import InteligenciaSylpf
 
             self._motor_sylpf = InteligenciaSylpf(
                 diretorio=os.path.join(os.path.dirname(__file__), "sylpf_dados")

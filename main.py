@@ -12,7 +12,7 @@ from typing import List, Optional
 try:
     import torch
     import torch.nn as nn
-    from assistente.model import _RedeSylpf
+    from rede_neural.model import _RedeSylpf
     _TEM_TORCH = True
 except ImportError:
     torch = None
@@ -20,7 +20,7 @@ except ImportError:
     _RedeSylpf = None
     _TEM_TORCH = False
 
-from assistente.vocabulario import SEP, Vocabulario
+from vocabulario import SEP, Vocabulario
 
 # Configura logger básico para acompanhar treinos e carregamento
 logger = logging.getLogger("Sylpf")

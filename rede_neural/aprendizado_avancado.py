@@ -113,14 +113,14 @@ def _try_import_submodules():
     global AprendizadoEvolucional, _APRENDIZADO_EVOLUCIONAL_AVAILABLE
     
     try:
-        continuo = importlib.import_module("assistente.continuo")
+        continuo = importlib.import_module("rede_neural.continuo")
         AprendizadoContinuo = getattr(continuo, "AprendizadoContinuo", None)
         _APRENDIZADO_CONTINUO_AVAILABLE = AprendizadoContinuo is not None
     except ImportError:
         _APRENDIZADO_CONTINUO_AVAILABLE = False
 
     try:
-        evolucional = importlib.import_module("assistente.evolucional")
+        evolucional = importlib.import_module("rede_neural.evolucional")
         AprendizadoEvolucional = getattr(evolucional, "AprendizadoEvolucional", None)
         _APRENDIZADO_EVOLUCIONAL_AVAILABLE = AprendizadoEvolucional is not None
     except ImportError:
@@ -471,14 +471,14 @@ if __name__ == "__main__":
     print("\nExemplo de uso:")
     print("""
   # Verificar configuração
-  from assistente.aprendizado_avancado import verificar_configuracao
+  from rede_neural.aprendizado_avancado import verificar_configuracao
   status = verificar_configuracao()
   
   # Inicializar sistemas
-  from assistente.aprendizado_avancado import inicializar_sistema_aprendizado
+  from rede_neural.aprendizado_avancado import inicializar_sistema_aprendizado
   sistemas = inicializar_sistema_aprendizado()
   
   # Usar fábrica
-  from assistente.aprendizado_avancado import SistemaAprendizadoFactory
+  from rede_neural.aprendizado_avancado import SistemaAprendizadoFactory
   sistema = SistemaAprendizadoFactory.criar_sistema('continuo')
     """)

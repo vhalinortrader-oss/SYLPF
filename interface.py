@@ -9,21 +9,21 @@ from typing import TYPE_CHECKING, Optional
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 
-from assistente.aprendizado import executar_aprender, executar_reflexao, texto_ajuda
-from assistente.armazenamento import carregar_json, formatar_timestamp, salvar_json
-from assistente.automacao import (
+from rede_neural.aprendizado import executar_aprender, executar_reflexao, texto_ajuda
+from rede_neural.armazenamento import carregar_json, formatar_timestamp, salvar_json
+from automacao import (
     Acao,
     TipoAcao,
     TipoAutomacao,
 )
-from assistente.avatar_visual import AvatarSylpf, EstadoAvatar
-from assistente.caminhos import (
+from avatar_visual import AvatarSylpf, EstadoAvatar
+from caminhos import (
     ARQUIVO_AVATAR,
     COLORS,
     CONFIG_ARQUIVO,
 )
-from assistente.ficha import completar_config_avatar, get_config, nome_do_avatar
-from assistente.orquestrador import InteligenciaSylpf
+from ficha import completar_config_avatar, get_config, nome_do_avatar
+from orquestrador import InteligenciaSylpf
 
 if TYPE_CHECKING:
     from .Sistema_Sensorial import SistemaSensorial

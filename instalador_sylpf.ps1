@@ -70,7 +70,7 @@ foreach ($file in $files) {
     Copy-SylpfTree -Source (Join-Path $sourceDir $file) `
         -Destination (Join-Path $programDir $file)
 }
-foreach ($directory in @("assistente", "effects", "model", "avatar", "rede_neural")) {
+foreach ($directory in @("effects", "model", "avatar", "rede_neural")) {
     Copy-SylpfTree -Source (Join-Path $sourceDir $directory) `
         -Destination (Join-Path $programDir $directory)
 }
@@ -90,7 +90,7 @@ $arquivosFaltando = @($files | Where-Object {
 if ($arquivosFaltando.Count -gt 0) {
     throw "Instalação incompleta. Arquivos não copiados: $($arquivosFaltando -join ', ')"
 }
-foreach ($obrigatorio in @("assistente\__init__.py", "sylpf.ai.py", "interact.py", "Sentiment_inference.py")) {
+foreach ($obrigatorio in @("rede_neural\__init__.py", "sylpf.ai.py", "interact.py", "Sentiment_inference.py")) {
     if (-not (Test-Path -LiteralPath (Join-Path $programDir $obrigatorio) -PathType Leaf)) {
         throw "Instalação incompleta. Arquivo obrigatório ausente: $obrigatorio"
     }

@@ -2,12 +2,12 @@
 
 from typing import Any, Dict, Optional, TYPE_CHECKING
 
-from assistente.automacao import AutomacaoInteligente
-from assistente.personagem import PersonagemVirtual
+from automacao import AutomacaoInteligente
+from rede_neural.personagem import PersonagemVirtual
 
 if TYPE_CHECKING:
-    from assistente.ia_sylpf import InteligenciaSylpf as MotorLocalSylpf
-    from assistente.Sistema_Sensorial import SistemaSensorial
+    from ia_sylpf import InteligenciaSylpf as MotorLocalSylpf
+    from rede_neural.Sistema_Sensorial import SistemaSensorial
 
 
 class InteligenciaSylpf(PersonagemVirtual):
@@ -37,7 +37,7 @@ class InteligenciaSylpf(PersonagemVirtual):
 
     def verificar_aprendizado_avancado(self) -> Dict[str, Any]:
         """Retorna o estado das dependências e subsistemas opcionais."""
-        from assistente.aprendizado_avancado import verificar_configuracao
+        from rede_neural.aprendizado_avancado import verificar_configuracao
 
         return verificar_configuracao()
 
@@ -63,7 +63,7 @@ class InteligenciaSylpf(PersonagemVirtual):
     def obter_sistema_sensorial(self) -> "SistemaSensorial":
         """Inicializa o módulo sem procurar dispositivos automaticamente."""
         if self._sistema_sensorial is None:
-            from assistente.Sistema_Sensorial import SistemaSensorial
+            from rede_neural.Sistema_Sensorial import SistemaSensorial
 
             self._sistema_sensorial = SistemaSensorial(
                 detectar_automaticamente=False

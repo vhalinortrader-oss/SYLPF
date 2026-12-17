@@ -5,7 +5,7 @@ auxiliar opcional de geração: recebe contexto e exemplos locais quando ativo,
 mas a Sylpf continua funcionando sem ele.
 
 Mantém o nome `InteligenciaSylpf` para compatibilidade com o import legado
-(`from assistente.ia_sylpf import InteligenciaSylpf`).
+(`import sylpf.ai`).
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
-from assistente.Sentiment_inference import (
+from rede_neural.Sentiment_inference import (
     _inferir_recompensa as inferir_recompensa,
 )
 from sylpf_seguranca import ler_json as ler_json_seguro
@@ -297,13 +297,13 @@ class InteligenciaSylpf:
         self.memoria_dir = diretorio_memorias(self.dir)
         self.memoria_dir.mkdir(parents=True, exist_ok=True)
         try:
-            from assistente.sentidos import SentidosSylpf
+            from rede_neural.sentidos import SentidosSylpf
 
             self.sentidos = SentidosSylpf(self.dir)
         except Exception as erro:
             self.sentidos = None
             logger.warning("Sentidos locais indisponíveis: %s", erro)
-        from evolucao_aprendizado_sylpf import EvolucaoAprendizadoSylpf
+        from rede_neural.evolucao_aprendizado_sylpf import EvolucaoAprendizadoSylpf
         self.evolucao_aprendizado = EvolucaoAprendizadoSylpf(self.memoria_dir)
         self._migrar_memorias_legadas()
         self.diretorio_recursos = (
@@ -553,7 +553,7 @@ class InteligenciaSylpf:
         if not caminho.exists():
             return
         try:
-            from consciencia_artificial_sylpf import (
+            from rede_neural.consciencia_artificial_sylpf import (
                 EstadoConsciencia, MemoriaCurtoPrazo, MemoriaLongoPrazo,
             )
             dados = ler_json_seguro(caminho)
@@ -1021,7 +1021,7 @@ class InteligenciaSylpf:
         salvar_automatico: bool = True,
     ) -> str:
         """Recebe uma mensagem e delega o ciclo de conversa ao módulo interact."""
-        from assistente.interact import interagir
+        from interact import interagir
 
         return interagir(
             self,
@@ -1054,7 +1054,7 @@ class InteligenciaSylpf:
     ) -> Dict[str, Any]:
         if self.consciencia is None:
             return {"percepcao_processada": False}
-        from consciencia_artificial_sylpf import Percepcao
+        from rede_neural.consciencia_artificial_sylpf import Percepcao
 
         percepcao = Percepcao(
             ambiente=ambiente,

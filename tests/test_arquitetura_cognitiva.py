@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sylpf_arquitetura_cognitiva import (
+from rede_neural.sylpf_arquitetura_cognitiva import (
     AcaoCandidata,
     ArquiteturaCognitiva,
     CAPACIDADE_MEMORIA_TRABALHO,
@@ -105,7 +105,7 @@ class TestCamadas(unittest.TestCase):
         arq = ArquiteturaCognitiva()
         # Força baixa confiança: muitas crenças incertas.
         for i in range(30):
-            from sylpf_arquitetura_cognitiva import EstadoCrença
+            from rede_neural.sylpf_arquitetura_cognitiva import EstadoCrença
             arq.l0.estado_crenca[f"h{i}"] = EstadoCrença(f"hipotese {i}", confianca=0.05)
         monitor = arq.l6_meta.monitorar(
             arq.l0.estado_crenca, arq.l2_afeto, [], integridade=1.0)

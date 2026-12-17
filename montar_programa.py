@@ -46,7 +46,7 @@ ARQUIVOS = [
     "LEIA-ME-INSTALACAO.md",
 ]
 
-DIRETORIOS = ["assistente", "effects", "model", "avatar", "rede_neural"]
+DIRETORIOS = ["effects", "model", "avatar", "rede_neural"]
 DIRETORIO_NATIVE = BASE / "native" / "dist"
 
 

@@ -8,20 +8,19 @@ from types import ModuleType, SimpleNamespace
 from unittest.mock import patch
 from urllib.error import HTTPError
 
-from assistente.avatar_visual import (
+from avatar_visual import (
     AvatarSylpf,
     EstadoAvatar,
     ExpressaoFacial,
     InterfaceAssistentePessoal,
     InterfaceVhalinor,
 )
-from assistente.orquestrador import InteligenciaSylpf
-from assistente.interact import interagir
-from assistente.ia_sylpf import (
+from orquestrador import InteligenciaSylpf
+from interact import interagir
+from ia_sylpf import (
     InteligenciaSylpf as MotorSylpfLocal,
 )
-import assistente
-from assistente.aprendizado_avancado import (
+from rede_neural.aprendizado_avancado import (
     _REQUIRED_PACKAGES,
     verificar_configuracao,
 )
@@ -161,13 +160,10 @@ class AprendizadoAvancadoTests(unittest.TestCase):
             {"numpy", "scikit-learn", "pandas", "deap"},
         )
 
-    def test_api_lazy_expoe_verificacao_avancada(self):
-        from assistente import verificar_aprendizado_avancado
+    def test_api_de_aprendizado_avancado_expoe_verificacao(self):
+        from rede_neural.aprendizado_avancado import verificar_configuracao as api
 
-        self.assertIs(
-            verificar_aprendizado_avancado,
-            verificar_configuracao,
-        )
+        self.assertIs(api, verificar_configuracao)
 
 
 class _EstadoAfetivo:
@@ -214,12 +210,12 @@ class InteracaoAssistenteTests(unittest.TestCase):
                 0.0,
             )
         )
-        modulo_ia = ModuleType("assistente.ia_sylpf")
+        modulo_ia = ModuleType("ia_sylpf")
         modulo_ia.Episodio = _Episodio
         modulo_ia.SEP = "\x00"
         modulo_ia._FRASES_CARINHO = ["Estou aqui para ajudar."]
 
-        with patch.dict(sys.modules, {"assistente.ia_sylpf": modulo_ia}):
+        with patch.dict(sys.modules, {"ia_sylpf": modulo_ia}):
             resposta = interagir(
                 ia,
                 "Odeio essa resposta.",
@@ -234,12 +230,12 @@ class InteracaoAssistenteTests(unittest.TestCase):
 
     def test_interact_sem_treino_usa_modelo_pre_treinado(self):
         ia = self._ia_falsa()
-        modulo_ia = ModuleType("assistente.ia_sylpf")
+        modulo_ia = ModuleType("ia_sylpf")
         modulo_ia.Episodio = _Episodio
         modulo_ia.SEP = "\x00"
         modulo_ia._FRASES_CARINHO = ["Estou aqui para ajudar."]
 
-        with patch.dict(sys.modules, {"assistente.ia_sylpf": modulo_ia}):
+        with patch.dict(sys.modules, {"ia_sylpf": modulo_ia}):
             resposta = interagir(
                 ia,
                 "Como você pode me ajudar?",

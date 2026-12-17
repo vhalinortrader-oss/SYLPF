@@ -374,7 +374,7 @@ class AprendizadoContinuo:
 # Compatibilidade com a memória persistente usada pela interface do assistente.
 # Os métodos acima continuam disponíveis para aprendizado contínuo avançado.
 from copy import deepcopy
-from assistente.caminhos import CATEGORIAS_DICT, CATEGORIAS_LISTA
+from caminhos import CATEGORIAS_DICT, CATEGORIAS_LISTA
 
 __all__ = [
     "CATEGORIAS_DICT",

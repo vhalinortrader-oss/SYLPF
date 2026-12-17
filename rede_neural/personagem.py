@@ -4,17 +4,17 @@ import json
 import os
 from datetime import datetime
 
-from assistente.aprendizado import completar_com_padrao, estrutura_aprendizado_padrao
-from assistente.armazenamento import carregar_json, salvar_json
-from assistente.caminhos import (
+from rede_neural.aprendizado import completar_com_padrao, estrutura_aprendizado_padrao
+from rede_neural.armazenamento import carregar_json, salvar_json
+from caminhos import (
     ARQUIVO_APRENDIZADO,
     ARQUIVO_HISTORICO,
     MAX_HISTORICO_DISCO,
     RAIZ,
 )
-from assistente.arquitetura_organica import ArquiteturaOrganica
-from assistente.ficha import descrever_avatar
-from assistente.processamento_linguagem import ProcessamentoLinguagem
+from rede_neural.arquitetura_organica import ArquiteturaOrganica
+from ficha import descrever_avatar
+from rede_neural.processamento_linguagem import ProcessamentoLinguagem
 
 try:
     from gtts import gTTS
@@ -172,7 +172,7 @@ class PersonagemVirtual:
 
     def obter_motor_sylpf(self):
         if self._motor_sylpf is None:
-            from assistente.ia_sylpf import InteligenciaSylpf
+            from ia_sylpf import InteligenciaSylpf
 
             self._motor_sylpf = InteligenciaSylpf(
                 diretorio=str(RAIZ / "sylpf_dados"),

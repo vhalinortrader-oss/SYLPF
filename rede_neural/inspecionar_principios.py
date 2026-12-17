@@ -20,10 +20,9 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 RAIZ = BASE.parent if BASE.name == "rede_neural" else BASE
-sys.path.insert(0, str(BASE))
 sys.path.insert(0, str(RAIZ))
 
-from sylpf_arquitetura_cognitiva import (  # noqa: E402
+from rede_neural.sylpf_arquitetura_cognitiva import (  # noqa: E402
     ArquiteturaCognitiva,
     EventoAbstrato,
     verificar_principios,

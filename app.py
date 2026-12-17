@@ -5,9 +5,9 @@ from datetime import datetime
 from copy import deepcopy
 
 from PersonagemVirtual import get_config as avatar_padrao
-from aprender import executar_aprender
+from rede_neural.aprender import executar_aprender
 from migracoe import aplicar_migracoes
-from reflexoes import executar_reflexao
+from rede_neural.reflexoes import executar_reflexao
 
 import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog, filedialog
@@ -275,7 +275,7 @@ class PersonagemVirtual:
     # ---------- API ----------
     def obter_motor_sylpf(self):
         if self._motor_sylpf is None:
-            from assistente.ia_sylpf import InteligenciaSylpf
+            from ia_sylpf import InteligenciaSylpf
 
             self._motor_sylpf = InteligenciaSylpf(
                 diretorio=os.path.join(os.path.dirname(__file__), "sylpf_dados"),
