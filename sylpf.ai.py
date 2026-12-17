@@ -431,6 +431,7 @@ class InteligenciaSylpf:
         self.integracao_modelos = None
         self.integracao_effects = None
         self.cognicao = None
+        self.arquitetura_organica = None
 
         try:
             from rede_neural import montar_rede_neural
@@ -1147,6 +1148,13 @@ class InteligenciaSylpf:
             resultado["evolucao_aprendizado"] = self.evolucao_aprendizado.get_status()
         if self.sentidos is not None:
             resultado["sentidos"] = self.sentidos.get_status()
+        if self.arquitetura_organica is not None:
+            try:
+                resultado["arquitetura_organica"] = (
+                    self.arquitetura_organica.get_status()
+                )
+            except Exception:
+                pass
         return resultado
 
     def processar_consciencia(

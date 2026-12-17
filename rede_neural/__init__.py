@@ -30,6 +30,7 @@ def montar_rede_neural(motor: Any) -> Dict[str, Any]:
         "integracao_modelos": None,
         "integracao_effects": None,
         "cognicao": None,
+        "arquitetura_organica": None,
     }
     config = getattr(motor, "config", {}) or {}
     memoria_dir = motor.memoria_dir
@@ -91,6 +92,20 @@ def montar_rede_neural(motor: Any) -> Dict[str, Any]:
             )
         except Exception as erro:
             logger.warning("Arquitetura cognitiva indisponível: %s", erro)
+
+    organica_config = config.get("arquitetura_organica", {})
+    if organica_config.get("habilitada", True):
+        try:
+            from .arquitetura_organica import ArquiteturaOrganica
+            componentes["arquitetura_organica"] = ArquiteturaOrganica(
+                num_neuronios_inicial=int(organica_config.get("neuronios", 2000)),
+                num_sinapses_iniciais=int(organica_config.get("sinapses", 4000)),
+            )
+            componentes["arquitetura_organica"].iniciar_ciclo_autonomo(
+                intervalo_segundos=float(organica_config.get("intervalo_ciclo", 2.0))
+            )
+        except Exception as erro:
+            logger.warning("Arquitetura orgânica indisponível: %s", erro)
 
     try:
         from .aprendizado_profundo_sylpf import (

@@ -12,6 +12,7 @@ import torch
 from rede_neural.neural import SylphNeuralNetwork
 from rede_neural.aprendizado_profundo_sylpf import RedeNeuralIntencoes
 from rede_neural.evolucao_aprendizado_sylpf import EvolucaoAprendizadoSylpf
+from rede_neural.arquitetura_organica import ArquiteturaOrganica
 
 
 class RedeNeuralSylpfTests(unittest.TestCase):
@@ -103,6 +104,47 @@ class EvolucaoAprendizadoTests(unittest.TestCase):
         status = self.evolucao.get_status()
         self.assertEqual(status["avaliacoes_registradas"], 1)
         self.assertIn("saudacao", status["desempenho_por_intencao"])
+
+
+class ArquiteturaOrganicaTests(unittest.TestCase):
+    def setUp(self):
+        self.organica = ArquiteturaOrganica(
+            num_neuronios_inicial=120, num_sinapses_iniciais=240
+        )
+        self.addCleanup(self.organica.parar_ciclo_autonomo)
+
+    def test_populacao_e_conectividade_inicial(self):
+        self.assertEqual(len(self.organica.neuronios), 120)
+        self.assertEqual(len(self.organica.sinapses), 240)
+        self.assertEqual(len(self.organica.areas_corticais), 6)
+
+    def test_processar_texto_retorna_resposta_emocional(self):
+        resultado = self.organica.processar_texto(
+            "estou muito feliz com a nossa conversa",
+            recompensa=0.8,
+            intencao="saudacao",
+        )
+        self.assertTrue(resultado["sucesso"])
+        self.assertEqual(resultado["area_processada"], "PFC")
+        self.assertIn("prazer", resultado["resposta_emocional"])
+        self.assertGreater(resultado["resposta_emocional"]["prazer"], 0.0)
+
+    def test_processar_texto_vazio_falha_sem_erro(self):
+        resultado = self.organica.processar_texto("   ")
+        self.assertFalse(resultado["sucesso"])
+
+    def test_ciclo_manutencao_e_status(self):
+        self.organica.ciclo_manutencao()
+        status = self.organica.get_status()
+        self.assertEqual(status["atividade"]["ciclo_atual"], 1)
+        self.assertIn("neuroquimica", status)
+        self.assertEqual(status["areas_corticais"], 6)
+
+    def test_refrataria_impede_disparo_imediato(self):
+        neuronio = next(iter(self.organica.neuronios.values()))
+        neuronio.energia = 1.0
+        self.assertTrue(neuronio.disparar())
+        self.assertFalse(neuronio.disparar())
 
 
 class MontarRedeNeuralTests(unittest.TestCase):

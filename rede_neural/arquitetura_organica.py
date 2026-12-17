@@ -154,6 +154,7 @@ class NeuronioOrganico:
     potencial_membrana: float = -70.0  # mV (potencial de repouso)
     limiar_disparo: float = -55.0  # mV
     esta_refrataria: bool = False
+    refrataria_ate: float = 0.0  # timestamp até o qual o neurônio está refratário
     tempo_refrataria: float = 0.002  # 2ms
     ultimo_disparo: float = 0.0
     
@@ -174,6 +175,10 @@ class NeuronioOrganico:
     
     def receber_sinal(self, forca: float, neurotransmissor: str) -> bool:
         """Receber sinal sináptico"""
+        agora = time.time()
+        if self.esta_refrataria and agora >= self.refrataria_ate:
+            self.esta_refrataria = False
+            self.potencial_membrana = -70.0
         if self.esta_refrataria:
             return False
         
@@ -196,22 +201,22 @@ class NeuronioOrganico:
     
     def disparar(self) -> bool:
         """Potencial de ação!"""
+        agora = time.time()
+        if self.esta_refrataria and agora < self.refrataria_ate:
+            return False
+        if self.esta_refrataria and agora >= self.refrataria_ate:
+            self.esta_refrataria = False
+            self.potencial_membrana = -70.0
         if self.energia < 0.1:
             return False  # Sem energia
         
         self.ultimo_disparo = time.time()
         self.esta_refrataria = True
+        self.refrataria_ate = self.ultimo_disparo + self.tempo_refrataria
         self.potencial_membrana = -75.0  # Hiperpolarização após disparo
         self.energia -= 0.05  # Gasto energético
-        
-        # Reset refratariedade após tempo
-        def reset_refrataria():
-            time.sleep(self.tempo_refrataria)
-            self.esta_refrataria = False
-            self.potencial_membrana = -70.0  # Voltar ao repouso
-        
-        threading.Thread(target=reset_refrataria, daemon=True).start()
-        
+
+        # A refratariedade expira por tempo, sem threads por disparo.
         return True
     
     def atualizar_metabolismo(self):
@@ -294,7 +299,11 @@ class ArquiteturaOrganica:
     - Neurotransmissores e modulação
     """
     
-    def __init__(self, num_neuronios_inicial: int = 10000):
+    def __init__(
+        self,
+        num_neuronios_inicial: int = 10000,
+        num_sinapses_iniciais: int = 0,
+    ):
         self.nome = "Sylpf — Arquitetura Orgânica"
         self.versao = "1.0.0"
         self._proximo_neuronio_id = 0
@@ -347,13 +356,16 @@ class ArquiteturaOrganica:
         # Inicializar estruturas
         self._inicializar_cortex()
         self._criar_neuronios_iniciais(num_neuronios_inicial)
-        
+
         # Métricas
         self.total_disparos = 0
         self.total_sinapses_criadas = 0
         self.total_sinapses_eliminadas = 0
         self.total_neuronios_nascidos = 0
         self.total_neuronios_mortos = 0
+
+        if num_sinapses_iniciais > 0:
+            self._conectar_aleatoriamente(num_sinapses_iniciais)
     
     def _inicializar_cortex(self):
         """Inicializar áreas corticais"""
@@ -439,6 +451,19 @@ class ArquiteturaOrganica:
             ]
             camada.neuronios.append(neuronio.id)
             self._proximo_neuronio_id += 1
+
+    def _conectar_aleatoriamente(self, quantidade: int) -> None:
+        """Cria sinapses aleatórias entre neurônios existentes."""
+        ids = list(self.neuronios)
+        if len(ids) < 2:
+            return
+        tentativas = quantidade * 4
+        criadas = 0
+        while criadas < quantidade and tentativas > 0:
+            tentativas -= 1
+            pre_id, pos_id = random.sample(ids, 2)
+            if self.criar_sinapse(pre_id, pos_id) is not None:
+                criadas += 1
     
     def criar_sinapse(
         self,
@@ -679,6 +704,33 @@ class ArquiteturaOrganica:
         self._executando = False
         if self._thread_atualizacao:
             self._thread_atualizacao.join(timeout=2.0)
+
+    def encerrar(self) -> None:
+        """Alias de `parar_ciclo_autonomo` para integração com o motor."""
+        self.parar_ciclo_autonomo()
+
+    def processar_texto(
+        self,
+        texto: str,
+        recompensa: float = 0.0,
+        intencao: str = "conversa_geral",
+    ) -> Dict[str, Any]:
+        """Processa uma mensagem de texto como estímulo cognitivo.
+
+        Alimenta a área pré-frontal simulada e o sistema límbico, usando a
+        recompensa/valência da conversa para modular a resposta emocional.
+        """
+        if not isinstance(texto, str) or not texto.strip():
+            return {"sucesso": False, "erro": "Texto vazio."}
+        intensidade = min(1.0, 0.3 + len(texto.split()) * 0.02)
+        valencia = max(-1.0, min(1.0, float(recompensa or 0.0)))
+        return self.processar_entrada_sensorial({
+            "tipo": "cognitivo",
+            "intensidade": intensidade,
+            "valencia": valencia,
+            "intencao": intencao,
+            "conteudo": texto[:200],
+        })
     
     def get_status(self) -> Dict[str, Any]:
         """Obter status da arquitetura orgânica"""

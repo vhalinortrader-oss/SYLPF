@@ -119,6 +119,17 @@ def interagir(
             intencao=intencao,
         )
 
+    organica = getattr(sylpf, "arquitetura_organica", None)
+    if organica is not None:
+        try:
+            organica.processar_texto(
+                mensagem,
+                recompensa=recompensa_calculada,
+                intencao=intencao_feedback,
+            )
+        except Exception:
+            logger.warning("Arquitetura orgânica falhou.", exc_info=True)
+
     cognicao = getattr(sylpf, "cognicao", None)
     if cognicao is not None:
         try:
