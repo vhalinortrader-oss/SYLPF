@@ -105,8 +105,11 @@ class SylpfAPIHandler(BaseHTTPRequestHandler):
                 avatar = BASE_DIR / "avatar" / "animacoes" / "sylpf_avatar_3d.gif"
                 tipo = "image/gif"
             else:
-                avatar = BASE_DIR / "avatar" / "sylpf_avatar.jpeg"
-                tipo = "image/jpeg"
+                avatar = BASE_DIR / "avatar" / "avatar_render.png"
+                tipo = "image/png"
+                if not avatar.is_file():
+                    avatar = BASE_DIR / "avatar" / "sylpf_avatar.jpeg"
+                    tipo = "image/jpeg"
             try:
                 corpo = avatar.read_bytes()
             except OSError:
@@ -377,6 +380,17 @@ class SylpfAPIHandler(BaseHTTPRequestHandler):
             )
             return
 
+        streaming = dados.get("stream", False)
+        if not isinstance(streaming, bool):
+            self._responder(
+                HTTPStatus.BAD_REQUEST,
+                {"error": "O campo 'stream' deve ser booleano."},
+            )
+            return
+        if streaming:
+            self._chat_stream(mensagem, recompensa, usar_contexto)
+            return
+
         try:
             with self.motor_lock:
                 resposta = self.motor.interagir(
@@ -407,6 +421,60 @@ class SylpfAPIHandler(BaseHTTPRequestHandler):
             HTTPStatus.OK,
             {"resposta": resposta, "estado": estado, "contador": contador},
         )
+
+    def _evento_sse(self, dados: Dict[str, Any]) -> None:
+        corpo = f"data: {json.dumps(dados, ensure_ascii=False)}\n\n".encode("utf-8")
+        self.wfile.write(corpo)
+        self.wfile.flush()
+
+    def _chat_stream(
+        self,
+        mensagem: str,
+        recompensa: Any,
+        usar_contexto: bool,
+    ) -> None:
+        """Responde /api/chat em Server-Sent Events quando 'stream' é true."""
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Connection", "keep-alive")
+        self.send_header("X-Accel-Buffering", "no")
+        self.end_headers()
+
+        def emitir_token(trecho: str) -> None:
+            if trecho:
+                self._evento_sse({"token": trecho})
+
+        try:
+            with self.motor_lock:
+                resposta = self.motor.interagir(
+                    mensagem,
+                    recompensa=recompensa,
+                    usar_contexto=usar_contexto,
+                    on_token=emitir_token,
+                )
+                estado = self.motor.sentir()
+                contador = self.motor.contador
+        except RuntimeError as erro:
+            self._evento_sse({"error": str(erro)})
+            self.close_connection = True
+            return
+        except ValueError as erro:
+            self._evento_sse({"error": str(erro)})
+            self.close_connection = True
+            return
+        except Exception:
+            LOGGER.exception("Falha ao processar mensagem em streaming.")
+            self._evento_sse({"error": "Falha interna ao processar a mensagem."})
+            self.close_connection = True
+            return
+
+        self._evento_sse(
+            {"resposta": resposta, "estado": estado, "contador": contador}
+        )
+        self.wfile.write(b"data: [DONE]\n\n")
+        self.wfile.flush()
+        self.close_connection = True
 
     def _ensinar(self, dados: Dict[str, Any]) -> None:
         exemplos = dados.get("exemplos")

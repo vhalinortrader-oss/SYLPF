@@ -37,6 +37,7 @@ def interagir(
     recompensa: Optional[float] = None,
     usar_contexto: bool = True,
     salvar_automatico: bool = True,
+    on_token=None,
 ) -> str:
     if not isinstance(mensagem, str) or not mensagem.strip():
         raise ValueError("A mensagem não pode estar vazia.")
@@ -135,7 +136,10 @@ def interagir(
         except Exception:
             logger.warning("Ciclo da arquitetura cognitiva falhou.", exc_info=True)
 
-    resposta = sylpf._gerar(contexto)
+    if on_token is not None and hasattr(sylpf, "_gerar_stream"):
+        resposta = sylpf._gerar_stream(contexto, on_token)
+    else:
+        resposta = sylpf._gerar(contexto)
 
     if hasattr(sylpf, "memoria_curto_prazo"):
         sylpf.memoria_curto_prazo.append(

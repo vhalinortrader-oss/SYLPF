@@ -238,6 +238,69 @@ def _gerar_modelo_qwen(
     return texto.strip()
 
 
+def _gerar_modelo_qwen_stream(
+    mensagens: List[ChatCompletionMessageParam],
+    modelo: str = MODELO_QWEN_PADRAO,
+    max_tokens: int = 256,
+    temperatura: float = 0.7,
+):
+    """Versão em fluxo (streaming) de `_gerar_modelo_qwen`.
+
+    Devolve um gerador de trechos de texto conforme o modelo os produz.
+    """
+    api_key, base_url, _modelo_config = _resolver_configuracao_qwen()
+
+    if not api_key:
+        raise RuntimeError(
+            "Nenhuma chave configurada para o Qwen. Para Ollama local, "
+            "inicie o serviço (`ollama serve`) e defina QWEN_BASE_URL="
+            "http://localhost:11434/v1. Para DashScope, defina QWEN_API_KEY "
+            "e QWEN_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1."
+        )
+
+    try:
+        from openai import APIConnectionError, APIStatusError, OpenAI, OpenAIError
+    except ImportError as erro:
+        raise RuntimeError(
+            "O pacote OpenAI (cliente HTTP) não está instalado. Execute "
+            "'python -m pip install -r requirements-sylpf-ai.txt'."
+        ) from erro
+
+    try:
+        cliente = OpenAI(
+            api_key=api_key,
+            base_url=base_url,
+            timeout=TEMPO_LIMITE_MODELO,
+        )
+        fluxo = cliente.chat.completions.create(
+            model=modelo,
+            messages=mensagens,
+            max_tokens=max_tokens,
+            temperatura=temperatura,
+            stream=True,
+        )
+        for pedaco in fluxo:
+            if not pedaco.choices:
+                continue
+            delta = pedaco.choices[0].delta
+            trecho = getattr(delta, "content", None)
+            if trecho:
+                yield trecho
+    except APIConnectionError as erro:
+        raise RuntimeError(
+            f"Não foi possível conectar ao servidor Qwen em '{base_url}'. "
+            "Se for Ollama local, confirme que `ollama serve` está rodando "
+            "e que o modelo foi baixado (`ollama pull qwen2.5:7b`)."
+        ) from erro
+    except APIStatusError as erro:
+        raise RuntimeError(
+            f"O servidor Qwen retornou HTTP {erro.status_code}. "
+            "Verifique a chave, o modelo e os limites da conta."
+        ) from erro
+    except OpenAIError as erro:
+        raise RuntimeError(f"Falha na API Qwen: {erro}") from erro
+
+
 def _gerar_modelo_openai(
     mensagens: List[ChatCompletionMessageParam],
     modelo: str = "gpt-4o-mini",
@@ -768,11 +831,10 @@ class InteligenciaSylpf:
 
     # ------------------------------------------------------- geração
 
-    def _gerar(self, contexto: str, max_len: Optional[int] = None) -> str:
-        resposta_local = self._resposta_aprendida(contexto)
-        if resposta_local:
-            return resposta_local
-
+    def _montar_mensagens(
+        self, contexto: str
+    ) -> Optional[List[ChatCompletionMessageParam]]:
+        """Monta as mensagens do modelo a partir do contexto da conversa."""
         exemplos = [
             episodio for episodio in self.memoria
             if episodio.recompensa >= 3.0
@@ -812,13 +874,20 @@ class InteligenciaSylpf:
                 "Use-os somente quando corresponderem ao assunto:\n"
                 f"{lista}"
             )
-        mensagens: List[ChatCompletionMessageParam] = [
+        return [
             {"role": "system", "content": sistema},
             {
                 "role": "user",
                 "content": contexto.replace(SEP, "\n").strip(),
             },
         ]
+
+    def _gerar(self, contexto: str, max_len: Optional[int] = None) -> str:
+        resposta_local = self._resposta_aprendida(contexto)
+        if resposta_local:
+            return resposta_local
+
+        mensagens = self._montar_mensagens(contexto)
         try:
             return _gerar_modelo_qwen(
                 mensagens,
@@ -833,6 +902,40 @@ class InteligenciaSylpf:
         except RuntimeError as erro:
             logger.info("Modelo remoto/local indisponível; usando modo inicial: %s", erro)
             return self._resposta_local(contexto)
+
+    def _gerar_stream(self, contexto: str, on_token) -> str:
+        """Gera a resposta em fluxo, entregando cada trecho a ``on_token``.
+
+        Retorna a resposta completa (igual a ``_gerar``). Quando não há
+        modelo disponível, a resposta local é entregue de uma vez.
+        """
+        resposta_local = self._resposta_aprendida(contexto)
+        if resposta_local:
+            on_token(resposta_local)
+            return resposta_local
+
+        mensagens = self._montar_mensagens(contexto)
+        partes = []
+        try:
+            for trecho in _gerar_modelo_qwen_stream(
+                mensagens,
+                modelo=self.modelo_local,
+                max_tokens=self.max_tokens,
+                temperatura=self.temperatura,
+            ):
+                partes.append(trecho)
+                on_token(trecho)
+        except RuntimeError as erro:
+            if partes:
+                raise
+            logger.info("Modelo remoto/local indisponível; usando modo inicial: %s", erro)
+            resposta = self._resposta_local(contexto)
+            on_token(resposta)
+            return resposta
+        resposta = "".join(partes).strip()
+        if not resposta:
+            raise RuntimeError("A API Qwen não retornou texto para a resposta.")
+        return resposta
 
     def _resposta_aprendida(self, contexto: str) -> str:
         """Usa respostas ensinadas quando a pergunta é igual ou muito parecida."""
@@ -1019,6 +1122,7 @@ class InteligenciaSylpf:
         recompensa: Optional[float] = None,
         usar_contexto: bool = True,
         salvar_automatico: bool = True,
+        on_token=None,
     ) -> str:
         """Recebe uma mensagem e delega o ciclo de conversa ao módulo interact."""
         from interact import interagir
@@ -1029,6 +1133,7 @@ class InteligenciaSylpf:
             recompensa=recompensa,
             usar_contexto=usar_contexto,
             salvar_automatico=salvar_automatico,
+            on_token=on_token,
         )
 
     def sentir(self) -> dict:

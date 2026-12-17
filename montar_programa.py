@@ -38,6 +38,7 @@ ARQUIVOS = [
     "ia_sylpf.py",
     "effects_integracao_sylpf.py",
     "requirements-sylpf.txt",
+    "requirements-sylpf.lock",
     "requirements-sylpf-media.txt",
     "instalador_sylpf.ps1",
     "Desinstalar_SYLPF.ps1",
@@ -70,11 +71,16 @@ def montar(destino: Path = SAIDA) -> list[str]:
         copiar(origem, destino / nome)
 
     ignorar = shutil.ignore_patterns("__pycache__", "*.pyc", ".pytest_cache")
+    # model/ pode conter memórias e dados pessoais em JSON; nunca entram no pacote.
+    ignorar_dados = shutil.ignore_patterns(
+        "__pycache__", "*.pyc", ".pytest_cache", "*.json", "*.bak"
+    )
 
     for nome in DIRETORIOS:
         origem = BASE / nome
         if origem.is_dir():
-            shutil.copytree(origem, destino / nome, ignore=ignorar)
+            regra = ignorar_dados if nome == "model" else ignorar
+            shutil.copytree(origem, destino / nome, ignore=regra)
         else:
             erros.append(f"diretório ausente na origem: {nome}")
 

@@ -19,13 +19,16 @@ class MotorFalso:
     def sentir(self):
         return {"valencia": 0.0}
 
-    def interagir(self, mensagem, recompensa=None, usar_contexto=True):
+    def interagir(self, mensagem, recompensa=None, usar_contexto=True, on_token=None):
         if mensagem == "falha":
             raise RuntimeError("Modelo não configurado.")
         self.ultima_interacao = (recompensa, usar_contexto)
         self.mensagens.append(mensagem)
         self.contador += 1
-        return "Olá!"
+        if on_token is not None:
+            for trecho in ("Olá", "!", " ", "mundo"):
+                on_token(trecho)
+        return "Olá! mundo"
 
     def ensinar(self, entrada, resposta):
         if not entrada.strip() or not resposta.strip():
@@ -88,8 +91,39 @@ class SylpfServerTests(unittest.TestCase):
             },
         )
         self.assertEqual(status, HTTPStatus.OK)
-        self.assertEqual(corpo["resposta"], "Olá!")
+        self.assertEqual(corpo["resposta"], "Olá! mundo")
         self.assertEqual(self.motor.ultima_interacao, (0.5, False))
+
+    def test_chat_stream_envia_eventos_sse(self):
+        requisicao = Request(
+            self.base_url + "/api/chat",
+            data=json.dumps({"message": "Oi", "stream": True}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(requisicao, timeout=5) as resposta:
+            self.assertEqual(resposta.status, HTTPStatus.OK)
+            self.assertIn("text/event-stream", resposta.headers["Content-Type"])
+            bruto = resposta.read().decode("utf-8")
+
+        self.assertIn("data: [DONE]", bruto)
+        self.assertIn('"token"', bruto)
+        final = [
+            json.loads(linha[5:].strip())
+            for linha in bruto.splitlines()
+            if linha.startswith("data: ") and linha[5:].strip() != "[DONE]"
+        ]
+        tokens = "".join(e["token"] for e in final if "token" in e)
+        self.assertEqual(tokens, "Olá! mundo")
+        resultado = next(e for e in final if "resposta" in e)
+        self.assertEqual(resultado["resposta"], "Olá! mundo")
+        self.assertIn("estado", resultado)
+
+    def test_chat_stream_valida_flag_booleana(self):
+        status, _ = self.requisitar(
+            "POST", "/api/chat", {"message": "oi", "stream": "sim"}
+        )
+        self.assertEqual(status, HTTPStatus.BAD_REQUEST)
 
     def test_chat_validates_input_and_returns_model_failure(self):
         status, _ = self.requisitar("POST", "/api/chat", {"message": "   "})

@@ -1,0 +1,4 @@
+# Versões exatas testadas do requirements-sylpf.txt (gerado a partir do
+# ambiente de desenvolvimento; use para reproduzir a instalação).
+openai==3.61.0
+pillow==12.3.0

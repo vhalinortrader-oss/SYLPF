@@ -62,6 +62,7 @@ $files = @(
     "ia_sylpf.py",
     "effects_integracao_sylpf.py",
     "requirements-sylpf.txt",
+    "requirements-sylpf.lock",
     "requirements-sylpf-media.txt",
     "Desinstalar_SYLPF.ps1",
     "Desinstalar_SYLPF.bat"
@@ -73,6 +74,13 @@ foreach ($file in $files) {
 foreach ($directory in @("effects", "model", "avatar", "rede_neural")) {
     Copy-SylpfTree -Source (Join-Path $sourceDir $directory) `
         -Destination (Join-Path $programDir $directory)
+}
+# model/ pode conter memórias e dados pessoais em JSON; nunca entram na instalação.
+$modelDirInstalado = Join-Path $programDir "model"
+if (Test-Path -LiteralPath $modelDirInstalado -PathType Container) {
+    Get-ChildItem -LiteralPath $modelDirInstalado -File -Force |
+        Where-Object { $_.Extension -in @(".json", ".bak") } |
+        Remove-Item -Force
 }
 if ($ComTestes -and (Test-Path -LiteralPath (Join-Path $sourceDir "tests") -PathType Container)) {
     Copy-SylpfTree -Source (Join-Path $sourceDir "tests") `
@@ -187,6 +195,7 @@ if ($BaixarModeloOllama) {
 # Smoke test pós-instalação: carrega o motor e executa um ciclo cognitivo.
 $smokeScript = @'
 import importlib.util
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -201,6 +210,40 @@ motor = modulo.InteligenciaSylpf(diretorio=tempfile.mkdtemp(prefix="sylpf_smoke_
 resposta = motor.interagir("teste de instalação")
 assert isinstance(resposta, str) and resposta.strip()
 assert motor.cognicao is not None, "arquitetura cognitiva não inicializada"
+
+# Sobe o servidor real e valida os endpoints principais.
+import threading
+import urllib.request
+from sylpf_server import criar_servidor
+
+servidor = criar_servidor("127.0.0.1", 0, motor)
+threading.Thread(target=servidor.serve_forever, daemon=True).start()
+base = "http://127.0.0.1:{}".format(servidor.server_port)
+try:
+    health = json.load(urllib.request.urlopen(base + "/health", timeout=15))
+    assert health.get("status") == "ok", "healthcheck falhou"
+    pagina = urllib.request.urlopen(base + "/", timeout=15).read().decode("utf-8")
+    assert "sylpf" in pagina.lower(), "página inicial não carregou"
+    req = urllib.request.Request(
+        base + "/api/chat",
+        data=json.dumps({"message": "oi"}).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    chat = json.load(urllib.request.urlopen(req, timeout=120))
+    assert chat.get("resposta"), "chat sem resposta"
+    assert chat.get("estado"), "chat sem estado"
+    req_stream = urllib.request.Request(
+        base + "/api/chat",
+        data=json.dumps({"message": "oi", "stream": True}).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    sse = urllib.request.urlopen(req_stream, timeout=120).read().decode("utf-8")
+    assert "data: [DONE]" in sse, "streaming SSE não concluiu"
+finally:
+    servidor.shutdown()
+    servidor.server_close()
 print("smoke test OK")
 '@
 $smokeFile = Join-Path $env:TEMP "sylpf_smoke_test.py"
